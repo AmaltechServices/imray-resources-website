@@ -1,18 +1,18 @@
 const products=[
  {name:'ABC Dry Powder Extinguisher',cat:'extinguisher',photo:'abc-powder-real.webp',desc:'A versatile dry powder extinguisher category for initial equipment enquiries.',application:'General equipment enquiry'},
  {name:'CO₂ Fire Extinguisher',cat:'extinguisher',photo:'co2-real.webp',desc:'Carbon dioxide extinguisher category. Confirm the appropriate application with a competent fire safety professional.',application:'Equipment type enquiry'},
- {name:'Foam / Water Extinguisher',cat:'extinguisher',photo:'foam-real.webp',desc:'Foam and water extinguisher options. Exact agent, rating and application require confirmation.',application:'Agent and capacity enquiry'},
+ {name:'Foam Extinguisher',cat:'extinguisher',photo:'foam-real.webp',desc:'Foam and water extinguisher options. Exact agent, rating and application require confirmation.',application:'Agent and capacity enquiry'},
  {name:'Fire Hose Reel',cat:'system',photo:'hose-reel.webp',desc:'Fire hose reel equipment and related site requirements for discussion.',application:'Building equipment enquiry'},
- {name:'Fire Alarm & Detectors',cat:'system',photo:'fire-alarm.webp',desc:'Fire detection and alarm system enquiries for different premises.',application:'System enquiry'},
- {name:'Sprinkler / Hydrant Enquiry',cat:'system',photo:'sprinkler.webp',desc:'Discuss potential sprinkler or hydrant requirements with the service team.',application:'Technical scope enquiry'},
+ {name:'Fire Alarm Panel System',cat:'system',photo:'fire-alarm.webp',desc:'Fire detection and alarm system enquiries for different premises.',application:'System enquiry'},
+ {name:'Sprinkler System',cat:'system',photo:'sprinkler.webp',desc:'Discuss potential sprinkler or hydrant requirements with the service team.',application:'Technical scope enquiry'},
  {name:'Emergency Exit Signage',cat:'accessory',photo:'emergency-light.webp',desc:'Emergency exit signage and related safety accessory enquiries.',application:'Signage enquiry'},
- {name:'Fire Blanket & Cabinet',cat:'accessory',photo:'accessories.webp',desc:'Fire blankets, storage cabinets and related accessories.',application:'Accessory enquiry'}
+ {name:'Fire Blanket & Cabinet',cat:'accessory',photo:'accessories.webp',desc:'Fire blankets, storage cabinets and related accessories.',application:'Accessory enquiry'},{"name": "Pump System", "cat": "system", "photo": "service-protection-3d.webp", "desc": "Illustrative category visual. Contact IMRAY to confirm equipment and specifications.", "application": "Technical enquiry"},{"name": "CO\u2082 System", "cat": "system", "photo": "suppression.webp", "desc": "Illustrative category visual. Contact IMRAY to confirm equipment and specifications.", "application": "Technical enquiry"},{"name": "Hydrant System", "cat": "system", "photo": "service-protection-3d.webp", "desc": "Illustrative category visual. Contact IMRAY to confirm equipment and specifications.", "application": "Technical enquiry"},{"name": "Smoke Detector", "cat": "system", "photo": "fire-alarm.webp", "desc": "Illustrative category visual. Contact IMRAY to confirm equipment and specifications.", "application": "Technical enquiry"},{"name": "Heat Detector", "cat": "system", "photo": "fire-alarm.webp", "desc": "Illustrative category visual. Contact IMRAY to confirm equipment and specifications.", "application": "Technical enquiry"}
 ];
 const selected=new Map();let current='all',active=0;
 const list=document.getElementById('consoleProductList');
 const catLabel={extinguisher:'FIRE EXTINGUISHER',system:'FIRE PROTECTION SYSTEM',accessory:'SAFETY ACCESSORY'};
 function visibleIndices(){return products.map((p,i)=>i).filter(i=>current==='all'||products[i].cat===current)}
-function choose(i){active=i;const p=products[i];document.getElementById('stageImage').src='./images/'+p.photo;document.getElementById('stageImage').alt=p.name+' — equipment image';document.getElementById('stageIndex').textContent=String(i+1).padStart(2,'0')+' / 08';document.getElementById('detailCode').textContent='EQ-'+String(i+1).padStart(3,'0');document.getElementById('detailName').textContent=p.name;document.getElementById('detailDesc').textContent=p.desc;document.getElementById('detailCategory').textContent=catLabel[p.cat];document.getElementById('detailApplication').textContent=p.application;document.getElementById('consoleAdd').textContent=selected.has(p.name)?'✓ ADDED — REMOVE ITEM':'+ ADD TO ENQUIRY';renderList()}
+function choose(i){active=i;const p=products[i];document.getElementById('stageImage').src='./images/'+p.photo;document.getElementById('stageImage').alt=p.name+' — equipment image';document.getElementById('stageIndex').textContent=String(i+1).padStart(2,'0')+' / '+String(products.length).padStart(2,'0');document.getElementById('detailCode').textContent='EQ-'+String(i+1).padStart(3,'0');document.getElementById('detailName').textContent=p.name;document.getElementById('detailDesc').textContent=p.desc;document.getElementById('detailCategory').textContent=catLabel[p.cat];document.getElementById('detailApplication').textContent=p.application;document.getElementById('consoleAdd').textContent=selected.has(p.name)?'✓ ADDED — REMOVE ITEM':'+ ADD TO ENQUIRY';renderList()}
 function renderList(){list.replaceChildren();visibleIndices().forEach(i=>{const p=products[i];const b=document.createElement('button');b.type='button';b.className='console-item'+(i===active?' is-current':'');b.setAttribute('aria-pressed',String(i===active));const n=document.createElement('span');n.className='console-item-num';n.textContent=String(i+1).padStart(2,'0');const name=document.createElement('span');name.textContent=p.name;const mark=document.createElement('span');mark.className='console-item-mark';mark.textContent=selected.has(p.name)?'✓':'↗';b.append(n,name,mark);b.addEventListener('click',()=>choose(i));list.append(b)})}
 function updateCount(){document.getElementById('selectionCount').textContent=selected.size+' product type'+(selected.size===1?'':'s')+' selected';const chips=document.getElementById('enquiryChips');chips.replaceChildren();if(!selected.size){const empty=document.createElement('span');empty.className='empty-selection';empty.textContent='No equipment added yet.';chips.append(empty)}else{selected.forEach((qty,name)=>{const b=document.createElement('button');b.type='button';b.className='enquiry-chip';b.textContent=name+' × (remove)';b.title='Remove '+name;b.addEventListener('click',()=>{selected.delete(name);updateCount();choose(active)});chips.append(b);const q=document.createElement('input');q.type='number';q.min='1';q.max='99999';q.value=String(qty);q.className='rfq-qty';q.setAttribute('aria-label','Quantity for '+name);q.addEventListener('change',()=>{const val=Math.max(1,Math.min(99999,Number(q.value)||1));selected.set(name,val);q.value=String(val);updateCount()});chips.append(q)})}}
 document.querySelectorAll('[data-console-filter]').forEach(b=>b.addEventListener('click',()=>{current=b.dataset.consoleFilter;document.querySelectorAll('[data-console-filter]').forEach(x=>x.classList.toggle('active',x===b));const v=visibleIndices();if(!v.includes(active))active=v[0];choose(active)}));
@@ -168,17 +168,5 @@ displayCredential('ssm');
  });
 })();
 
-// V5.1: mobile quote shortcut appears only after the main hero leaves the viewport.
-(()=>{
- const bar=document.getElementById('mobileStickyQuote');
- const hero=document.getElementById('home');
- if(!bar||!hero)return;
- const mobile=window.matchMedia('(max-width:800px)');
- const update=()=>{
-  const r=hero.getBoundingClientRect();
-  bar.hidden=!(mobile.matches&&r.bottom<90);
- };
- window.addEventListener('scroll',update,{passive:true});
- window.addEventListener('resize',update,{passive:true});
- update();
-})();
+document.querySelectorAll('[data-wa]').forEach(b=>b.addEventListener('click',()=>window.open('https://wa.me/'+b.dataset.wa+'?text='+encodeURIComponent(document.getElementById('messageText').value),'_blank','noopener')));document.querySelectorAll('[data-item]').forEach(b=>b.addEventListener('click',()=>{form.elements.details.value=b.dataset.item}));
+document.querySelectorAll('[data-hot]').forEach(b=>b.addEventListener('click',()=>{openQuote('Fire Protection Solutions');form.elements.details.value=b.dataset.hot}));
